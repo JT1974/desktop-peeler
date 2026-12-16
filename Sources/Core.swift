@@ -159,9 +159,25 @@ enum CleanupScanner {
                 needsAdmin: false, preselected: false,
                 sources: [
                     (home + "/.npm/_cacache", .whole),
+                    (home + "/.npm/_npx", .whole),
+                    (home + "/.npm/_prebuilds", .whole),
                     (home + "/.gradle/caches", .whole),
+                    (home + "/.gradle/wrapper/dists", .whole),
                     (home + "/.node-gyp", .whole),
                     (home + "/.android/cache", .whole),
+                    (home + "/.yarn/berry/cache", .whole),
+                    (home + "/Library/pnpm/store", .whole),
+                    (home + "/.bun/install/cache", .whole),
+                    (home + "/.cargo/registry/cache", .whole),
+                    (home + "/.cargo/registry/src", .whole),
+                    (home + "/.rustup/downloads", .whole),
+                    (home + "/.nuget/packages", .whole),
+                    (home + "/.ivy2/cache", .whole),
+                    (home + "/.composer/cache", .whole),
+                    (home + "/.bundle/cache", .whole),
+                    (home + "/.nvm/.cache", .whole),
+                    (home + "/.pyenv/cache", .whole),
+                    (home + "/.terraform.d/plugin-cache", .whole),
                     (home + "/.cache", .children)
                 ]),
             CategorySpec(
@@ -206,8 +222,76 @@ enum CleanupScanner {
             items.sort { $0.size > $1.size }
             result.append(CleanCategory(id: spec.id, title: spec.title, explanation: spec.explanation,
                                         needsAdmin: spec.needsAdmin, preselected: spec.preselected, items: items))
+            if spec.id == "devCaches" {
+                let known = result.flatMap { $0.items.map { $0.id } } + [home + "/.cache"]
+                result.append(possibleCaches(known: known))
+            }
         }
         return result
+    }
+
+    // MARK: Possible caches (found by name)
+
+    private static func possibleCaches(known: [String]) -> CleanCategory {
+        var items: [CleanItem] = []
+        for url in cacheNamedFolders(home: home, known: known) {
+            let size = FileSize.of(url)
+            if size <= 0 { continue }
+            items.append(CleanItem(id: url.path, url: url,
+                                   name: url.path.replacingOccurrences(of: home, with: "~"), size: size))
+        }
+        items.sort { $0.size > $1.size }
+        return CleanCategory(
+            id: "possibleCaches", title: N("Possible caches (review each one)"),
+            explanation: N("Folders with “cache” in their name, found in the hidden folders of your home folder and in Application Support. The name is only a hint: tick only what you know can be recreated."),
+            needsAdmin: false, preselected: false, items: items)
+    }
+
+    /// Folders whose name contains "cache", looked for in the hidden folders of the home folder
+    /// and in ~/Library/Application Support, at most two levels below each of those. A name is
+    /// only a hint, so the result goes into its own category that is never preselected.
+    /// Folders already offered elsewhere (`known`), inside one, or holding one are left out.
+    static func cacheNamedFolders(home: String, known: [String]) -> [URL] {
+        let fm = FileManager.default
+        var found: [URL] = []
+
+        func subfolders(_ url: URL) -> [URL] {
+            let urls = (try? fm.contentsOfDirectory(
+                at: url, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey], options: [])) ?? []
+            return urls.filter { child in
+                let values = try? child.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+                return values?.isDirectory == true && values?.isSymbolicLink != true
+                    && !Remover.isSystemProtected(child)
+            }
+        }
+        func overlapsKnown(_ path: String) -> Bool {
+            return known.contains { $0 == path || $0.hasPrefix(path + "/") || path.hasPrefix($0 + "/") }
+        }
+        func visit(_ url: URL, levelsBelow: Int) {
+            if known.contains(url.path) { return }
+            if url.lastPathComponent.lowercased().contains("cache") {
+                if !overlapsKnown(url.path) { found.append(url) }
+                return
+            }
+            if levelsBelow == 0 { return }
+            for child in subfolders(url) { visit(child, levelsBelow: levelsBelow - 1) }
+        }
+
+        let homeURL = URL(fileURLWithPath: home)
+        for folder in subfolders(homeURL) where folder.lastPathComponent.hasPrefix(".") {
+            if folder.lastPathComponent == ".Trash" { continue }
+            visit(folder, levelsBelow: 2)
+        }
+        // Apple's own folders are skipped: some hold personal data (contacts, device backups),
+        // and reading them makes macOS ask for permissions this app has no use for.
+        let appleFolders: Set<String> = ["AddressBook", "MobileSync", "CloudDocs", "FileProvider",
+                                         "CallHistoryDB", "CallHistoryTransactions", "Knowledge"]
+        for folder in subfolders(homeURL.appendingPathComponent("Library/Application Support")) {
+            let name = folder.lastPathComponent
+            if name.hasPrefix("com.apple.") || appleFolders.contains(name) { continue }
+            visit(folder, levelsBelow: 2)
+        }
+        return found
     }
 
     private static func displayName(_ url: URL, source: String) -> String {

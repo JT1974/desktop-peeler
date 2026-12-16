@@ -11,6 +11,29 @@ Rules:
 - When the version changes, the build number keeps counting up; it is never reset.
 - The product page publishes this list and the latest version at `latest.json` (see `Sources/Updates.swift`).
 
+## 1.1.0 (build 5)
+*2026-12-16*
+
+Disk image: `DesktopPeeler-1.1.0-build5.dmg`
+
+### New
+- Added the category “Possible caches (review each one)”: on every scan the app looks for folders with “cache” in their name in the hidden folders of your home folder and in Application Support, and lists them with size and location. A name is only a hint, so nothing in this category is ticked for you.
+- Added more known download caches to “Developer tool caches”: Yarn, pnpm, Bun, Cargo, rustup, NuGet, Ivy, Composer, Bundler, nvm, pyenv, Terraform, the Gradle wrapper, npm prebuilds and the packages downloaded by `npx`.
+
+### Bug fixes and enhancements
+- Added a check for the new search to `tools/run-tests.sh`.
+
+### Known issues
+- The app has no Apple Developer ID signature and is not notarized. macOS blocks the first launch; verify the checksum, then allow it in System Settings › Privacy & Security › Open Anyway.
+
+## 1.0.0 (build 4)
+*2026-12-16*
+
+Not published; its change is part of 1.1.0 (build 5).
+
+### Bug fixes and enhancements
+- Added `~/.npm/_npx` (packages downloaded by `npx`) to “Developer tool caches”. It is downloaded again on demand; the next `npx` run of a tool is slower.
+
 ## 1.0.0 (build 3)
 *2026-11-24*
 

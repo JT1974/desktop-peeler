@@ -19,7 +19,7 @@ Builds the app and packs it into `build/DesktopPeeler-<version>-build<n>.dmg`. O
 
 ## What it does
 
-- **Cleanup** – scans caches, logs, temporary files, Xcode build data, developer tool caches, old installers in Downloads, and system-wide caches/logs. You tick categories or single items, then review the full list before approving. "Empty Trash afterwards" (ticked by default) empties the Trash after the move.
+- **Cleanup** – scans caches, logs, temporary files, Xcode build data, developer tool caches, old installers in Downloads, and system-wide caches/logs. It also finds further cache folders by name and lists them separately, never ticked, for you to review. You tick categories or single items, then review the full list before approving. "Empty Trash afterwards" (ticked by default) empties the Trash after the move.
 - **Auto-start** – lists login items, launch agents and launch daemons; ticked ones are removed from auto-start.
 - **System checks** – startup entries pointing to missing programs, broken symbolic links, preference files of apps that appear uninstalled, disk summary and a read-only disk verification.
 - **Optimize** – flush DNS cache, free inactive memory, reset Quick Look cache, rebuild Spotlight index, plus a list of the most memory-hungry processes.

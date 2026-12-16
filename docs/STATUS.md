@@ -2,7 +2,7 @@
 
 The project folder on the iMac is `Desktop/Work/desktop-peeler`.
 
-Last updated: 2026-11-24 (published build: 1.0.0 build 3, GitHub release `v1.0.0-build3` with SHA-256 checksum; build 2 was withdrawn because its cleanup stalled on system-protected temporary items; published unsigned by the owner's decision; owner tested build 3 by hand on Intel)
+Last updated: 2026-12-16 (published build: 1.1.0 build 5, GitHub release `v1.1.0-build5` with SHA-256 checksum; it adds the "Possible caches" category, which finds cache folders by name on every scan, and a longer list of known developer tool caches; build 4 was not published; build 2 was withdrawn because its cleanup stalled on system-protected temporary items; published unsigned by the owner's decision; owner tested build 3 by hand on Intel)
 
 ## Where things stand
 
@@ -59,5 +59,6 @@ Last updated: 2026-11-24 (published build: 1.0.0 build 3, GitHub release `v1.0.0
 - `https://presoft.hu/desktop-peeler/latest.json` and the .dmg are live since 2026-11-24, served next to the coming-soon page until the full website launches; "Check for updates" reads them.
 - Releasing: build with `make-dmg.sh`, commit, tag that commit `v<version>-build<n>`, attach the .dmg to a GitHub release with its SHA-256, then update the website's `src/data/desktop-peeler.ts` (the site build stops if the checksum does not match the file).
 - Background items that apps register directly with macOS cannot be listed or removed; the app only opens System Settings › Login Items.
+- "Possible caches" is a guess by folder name (contains "cache"); it is never preselected and can list folders that must be kept (for example `~/.claude/plugins/cache`).
 - The "orphaned preference files" check is a heuristic based on the vendor prefix of the bundle ID.
 - The Trash is emptied only after a cleanup with "Empty Trash afterwards" ticked; it is not scanned or sized.

@@ -1,6 +1,6 @@
 # Desktop Peeler – product documentation
 
-Version described: 1.0.0 (build 3), source state of 2026-11-24 (tag `v1.0.0-build3`). Bundle ID `hu.presoft.desktoppeeler`. Minimum macOS 12.0. Product page: https://presoft.hu/desktop-peeler
+Version described: 1.1.0 (build 5), source state of 2026-12-16 (tag `v1.1.0-build5`). Bundle ID `hu.presoft.desktoppeeler`. Minimum macOS 12.0. Product page: https://presoft.hu/desktop-peeler
 
 **Purpose of this file.** It is the single reference for (a) the product page on presoft.hu, (b) the in-app help and About window, and (c) store listing and submission material. Sections 1–5 describe what the app does today and are the source of truth for any copy. Section 6 is the in-app help text. Section 7 is the About content and the visual identity. Section 8 covers distribution (download from the product page only) and why the Mac App Store is not used. Section 10 is the material for the product page: key messages and the screenshots in `screenshots/`.
 
@@ -32,14 +32,15 @@ The header reads "Step 1 · grab, step 2 · peel". The user presses **Scan** (la
 | Log files (your account) | Every entry in `~/Library/Logs` (includes crash reports) | Yes | No |
 | Temporary files | Entries in the user's temporary folder not modified for more than 2 days | Yes | No |
 | Xcode build data | Entries in `~/Library/Developer/Xcode/DerivedData`, `~/Library/Developer/Xcode/iOS DeviceSupport`, `~/Library/Developer/CoreSimulator/Caches` | No | No |
-| Developer tool caches | `~/.npm/_cacache`, `~/.gradle/caches`, `~/.node-gyp`, `~/.android/cache` (each as one item) and every entry in `~/.cache` | No | No |
+| Developer tool caches | A fixed list of known download caches, each as one item if it exists: `~/.npm/_cacache`, `~/.npm/_npx`, `~/.npm/_prebuilds`, `~/.gradle/caches`, `~/.gradle/wrapper/dists`, `~/.node-gyp`, `~/.android/cache`, `~/.yarn/berry/cache`, `~/Library/pnpm/store`, `~/.bun/install/cache`, `~/.cargo/registry/cache`, `~/.cargo/registry/src`, `~/.rustup/downloads`, `~/.nuget/packages`, `~/.ivy2/cache`, `~/.composer/cache`, `~/.bundle/cache`, `~/.nvm/.cache`, `~/.pyenv/cache`, `~/.terraform.d/plugin-cache`; and every entry in `~/.cache` | No | No |
+| Possible caches (review each one) | Folders found by name on every scan: any folder whose name contains "cache" (upper or lower case), at most two levels below a hidden folder of the home folder (`~/.something`) or below an app's folder in `~/Library/Application Support`. A found folder is one item and is not searched further. Left out: anything already offered in another category, `~/.Trash`, symbolic links, and Apple's own folders in Application Support (`com.apple.*`, `AddressBook`, `MobileSync`, `CloudDocs`, `FileProvider`, `CallHistoryDB`, `CallHistoryTransactions`, `Knowledge`) | No | No |
 | Old installers in Downloads | `.dmg`, `.pkg` and `.zip` files in `~/Downloads` not modified for more than 30 days | No | No |
 | System-wide caches | Every entry in `/Library/Caches` | No | Yes |
 | System-wide logs | Every entry in `/Library/Logs`; files ending `.gz`, `.bz2`, `.old` in `/private/var/log` | No | Yes |
 
 A category checkbox selects or clears all its items; item checkboxes work individually. The footer shows "Selected: N items · size", the **Empty Trash afterwards** checkbox (ticked by default) and **Review & clean…**, which opens the approval sheet (section 3). On approval the items are moved to the Trash; if Empty Trash afterwards is ticked, Finder then empties the whole Trash, including items that were already in it. After a cleanup the app scans again automatically.
 
-Consequences copy should state plainly: apps rebuild their caches, so the first launch after cleaning can be slower and the freed space partly returns; removing Xcode build data makes the next build slower; developer tool caches are downloaded again on demand; emptying the Trash is permanent.
+Consequences copy should state plainly: apps rebuild their caches, so the first launch after cleaning can be slower and the freed space partly returns; removing Xcode build data makes the next build slower; developer tool caches are downloaded again on demand; a possible cache is only a guess by name and may hold data that cannot be recreated, so it must be reviewed item by item; emptying the Trash is permanent.
 
 ### 2.2 Auto-start
 
@@ -157,6 +158,7 @@ These rules are the core promise of the product and must appear in help, About, 
 - **The orphaned-preferences check is a guess.** It compares the first two parts of the file name (for example `com.vendor`) with the bundle IDs of apps found in `/Applications`, `/System/Applications`, `~/Applications`, the Application Support folders and preference panes. It can flag files of command-line tools or apps installed elsewhere. Removing such a file resets that app's settings; it can be put back from the Trash.
 - **Some items cannot be removed.** macOS protects certain files (System Integrity Protection, privacy protection). They are reported as failures and left in place.
 - **Emptying the Trash is permanent and covers the whole Trash.** The app does not scan or size the Trash, and cannot empty only its own items.
+- **Possible caches are a guess by name.** The app cannot tell whether a folder called "cache" can be recreated; some tools keep installed plug-ins or offline data in such a folder. The category is never preselected. Caches with other names, deeper than two levels, in sandboxed apps (`~/Library/Containers`) or in non-hidden folders of the home folder are not found.
 - **Caches come back.** Cleaning is not a one-time permanent gain.
 - **Without Full Disk Access some folders are invisible** to the app, so the scan can be incomplete. The app works without it.
 - **Disk verification is read-only**; the app repairs nothing on the disk.
@@ -214,6 +216,8 @@ For the first cleanup: quit your other apps, open Cleanup, press Scan, open the 
 ### Cleanup
 
 Scan looks for caches, logs, temporary files and similar data and groups them into categories. Three low-risk categories are ticked for you; the others are left for you to decide. Click the arrow on a category to see every item, and the magnifying glass to see an item in Finder.
+
+Possible caches lists folders that only have "cache" in their name. The app found them in the hidden folders of your home folder and in Application Support, and cannot tell whether their content can be recreated. They are never ticked for you: look at each one in Finder and tick only what you know is safe to lose.
 
 Review & clean… shows every selected item with its size and location. Confirm to go ahead, or Cancel to change nothing. Categories marked "admin password" contain files shared by all users; Finder will ask for your password for those.
 
@@ -476,7 +480,7 @@ The presoft site is Hungarian-only, so the screenshots show the Hungarian interf
 Use these, in this order of weight; every claim is backed by sections 2–4.
 
 1. **You see everything before anything happens.** Every change is a list you approve: each file with size and path, or the exact command. Cancel leaves the Mac untouched.
-2. **It finds the usual space-wasters.** App caches, logs, temporary files, Xcode and developer tool caches, old installers in Downloads, system-wide caches and logs.
+2. **It finds the usual space-wasters.** App caches, logs, temporary files, Xcode and developer tool caches, old installers in Downloads, system-wide caches and logs. It also looks for further cache folders by name and lists them separately for review.
 3. **It tidies what starts with the Mac.** Lists login items, launch agents and daemons; flags entries whose program is gone.
 4. **It spots leftovers.** Broken links, startup entries of removed apps, settings files of apps that seem to be uninstalled.
 5. **Troubleshooting in one click, with the command shown.** Flush DNS, free inactive memory, reset Quick Look, rebuild Spotlight; the memory list explains each process.

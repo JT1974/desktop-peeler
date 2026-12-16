@@ -108,6 +108,7 @@ struct HelpView: View {
             ]),
             HelpTopic(title: L("Cleanup"), paragraphs: [
                 L("Scan looks for caches, logs, temporary files and similar data and groups them into categories. Three low-risk categories are ticked for you; the others are left for you to decide. Click the arrow on a category to see every item, and the magnifying glass to see an item in Finder."),
+                L("Possible caches lists folders that only have “cache” in their name. The app found them in the hidden folders of your home folder and in Application Support, and cannot tell whether their content can be recreated. They are never ticked for you: look at each one in Finder and tick only what you know is safe to lose."),
                 L("Review & clean… shows every selected item with its size and location. Confirm to go ahead, or Cancel to change nothing. Categories marked “admin password” contain files shared by all users; Finder will ask for your password for those."),
                 L("Empty Trash afterwards is ticked by default: after the items are moved to the Trash, the whole Trash is emptied, including anything that was already in it. Emptying is permanent. Untick it if you want to be able to put items back."),
                 L("After cleaning, apps recreate their caches as they need them, so some apps open a little slower the first time and part of the space is used again over time.")
