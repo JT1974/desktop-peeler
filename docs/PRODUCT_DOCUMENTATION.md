@@ -493,11 +493,11 @@ Avoid: "speeds up your Mac", "boosts performance", "removes viruses", "safe to d
 
 ### 10.2 Screenshots
 
-All are real captures of the app (version 1.0; checked against 1.0.0 build 3 on 2026-11-24: the captured views are unchanged, the new version line and Updates card sit at the bottom of the Help pane, outside the capture; Hungarian, dark theme unless noted), filled with **sample data**: the user is a made-up "anna", the files, apps and sizes are examples, not a real Mac. Window captures are 2560 × 1600 px (16:10, retina, 1280 × 800 pt window) PNG with transparent rounded corners and no shadow; add a shadow in CSS if wanted.
+All are real captures of the app (version 1.0; `01-cleanup.png` and `09-help.png` were retaken with 1.1.0 build 5 on 2026-12-16, because they show the new "Possible caches" category and its Help paragraph; the other captured views are unchanged in 1.1.0; the version line and Updates card sit at the bottom of the Help pane, outside the capture; Hungarian, dark theme unless noted), filled with **sample data**: the user is a made-up "anna", the files, apps and sizes are examples, not a real Mac. Window captures are 2560 × 1600 px (16:10, retina, 1280 × 800 pt window) PNG with transparent rounded corners and no shadow; add a shadow in CSS if wanted.
 
 | File | Shows | Suggested caption (HU) |
 |---|---|---|
-| `01-cleanup.png` | Cleanup after a scan: categories with item counts and sizes, three low-risk ones ticked, Empty Trash afterwards, Review & clean… | Egy keresés, és látod, mennyi helyet foglalnak a gyorsítótárak, naplók és ideiglenes fájlok. |
+| `01-cleanup.png` | Cleanup after a scan: categories with item counts and sizes, three low-risk ones ticked, the "Possible caches" category unticked, Empty Trash afterwards, Review & clean… | Egy keresés, és látod, mennyi helyet foglalnak a gyorsítótárak, naplók és ideiglenes fájlok. |
 | `02-cleanup-expanded.png` | A category opened to its items, each with size and Finder button | Kategóriánként vagy fájlonként döntöd el, mi mehet. |
 | `03-approval.png` | The approval sheet: full list with sizes and paths, the Empty Trash line, "Don't ask again", Cancel and the confirm button | Semmi sem történik, amíg át nem nézed és jóvá nem hagyod a teljes listát. |
 | `04-autostart.png` | Auto-start: login items, launch agents and daemons; an entry marked "program missing" ticked | Lásd és kapcsold ki, mi indul el magától a Mac-kel. |
