@@ -409,7 +409,15 @@ struct CategoryBlock: View {
                             }
                         ))
                         .labelsHidden()
-                        Text(item.name).lineLimit(1).truncationMode(.middle)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.name).lineLimit(1).truncationMode(.middle)
+                            if let note = item.note {
+                                Text(L(note))
+                                    .font(Brand.body(11))
+                                    .foregroundColor(Brand.text2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
                         Spacer()
                         Text(FileSize.format(item.size))
                             .font(Brand.mono(11))

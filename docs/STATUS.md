@@ -2,7 +2,7 @@
 
 The project folder on the iMac is `Desktop/Work/desktop-peeler`.
 
-Last updated: 2026-12-16 (published build: 1.1.0 build 5, GitHub release `v1.1.0-build5` with SHA-256 checksum; it adds the "Possible caches" category, which finds cache folders by name on every scan, and a longer list of known developer tool caches; build 4 was not published; build 2 was withdrawn because its cleanup stalled on system-protected temporary items; published unsigned by the owner's decision; owner tested build 3 by hand on Intel)
+Last updated: 2026-12-16 (published build: 1.1.1 build 6, GitHub release `v1.1.1-build6` with SHA-256 checksum; it adds a note under each known developer tool cache (what removing it means; pnpm's store frees less than its size); 1.1.0 build 5 added the "Possible caches" category, which finds cache folders by name on every scan, and a longer list of known developer tool caches; build 4 was not published; build 2 was withdrawn because its cleanup stalled on system-protected temporary items; published unsigned by the owner's decision; owner tested build 3 by hand on Intel)
 
 ## Where things stand
 

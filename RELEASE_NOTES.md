@@ -11,6 +11,18 @@ Rules:
 - When the version changes, the build number keeps counting up; it is never reset.
 - The product page publishes this list and the latest version at `latest.json` (see `Sources/Updates.swift`).
 
+## 1.1.1 (build 6)
+*2026-12-16*
+
+Disk image: `DesktopPeeler-1.1.1-build6.dmg`
+
+### Bug fixes and enhancements
+- Added a note under each known developer tool cache that says what it is and what removing it means.
+- Added a warning to pnpm's package store: your projects share its files, so much less space is freed than the size shown, and `pnpm store prune` removes only what no project uses.
+
+### Known issues
+- The app has no Apple Developer ID signature and is not notarized. macOS blocks the first launch; verify the checksum, then allow it in System Settings › Privacy & Security › Open Anyway.
+
 ## 1.1.0 (build 5)
 *2026-12-16*
 

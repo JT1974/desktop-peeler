@@ -1,6 +1,6 @@
 # Desktop Peeler – product documentation
 
-Version described: 1.1.0 (build 5), source state of 2026-12-16 (tag `v1.1.0-build5`). Bundle ID `hu.presoft.desktoppeeler`. Minimum macOS 12.0. Product page: https://presoft.hu/desktop-peeler
+Version described: 1.1.1 (build 6), source state of 2026-12-16 (tag `v1.1.1-build6`). Bundle ID `hu.presoft.desktoppeeler`. Minimum macOS 12.0. Product page: https://presoft.hu/desktop-peeler
 
 **Purpose of this file.** It is the single reference for (a) the product page on presoft.hu, (b) the in-app help and About window, and (c) store listing and submission material. Sections 1–5 describe what the app does today and are the source of truth for any copy. Section 6 is the in-app help text. Section 7 is the About content and the visual identity. Section 8 covers distribution (download from the product page only) and why the Mac App Store is not used. Section 10 is the material for the product page: key messages and the screenshots in `screenshots/`.
 
@@ -24,7 +24,7 @@ The app collects no data, has no account, no analytics, no ads and no background
 
 ### 2.1 Cleanup
 
-The header reads "Step 1 · grab, step 2 · peel". The user presses **Scan** (later **Scan again**). Scanning only reads. The result is a list of categories; each shows the number of items and total size and can be opened (arrow on the right) to show every item. Items are sorted largest first. Each item has a magnifying-glass button that reveals it in Finder, and its full path is shown as a tooltip. Items of zero size and `.DS_Store` files are not listed.
+The header reads "Step 1 · grab, step 2 · peel". The user presses **Scan** (later **Scan again**). Scanning only reads. The result is a list of categories; each shows the number of items and total size and can be opened (arrow on the right) to show every item. Items are sorted largest first. Each item has a magnifying-glass button that reveals it in Finder, and its full path is shown as a tooltip. Items of zero size and `.DS_Store` files are not listed. Each known developer tool cache also shows a one-line note under its name: what it is and what removing it means (the table `knownDevCaches` in `Sources/Core.swift`).
 
 | Category | What is scanned | Preselected | Admin password |
 |---|---|---|---|
@@ -159,6 +159,7 @@ These rules are the core promise of the product and must appear in help, About, 
 - **Some items cannot be removed.** macOS protects certain files (System Integrity Protection, privacy protection). They are reported as failures and left in place.
 - **Emptying the Trash is permanent and covers the whole Trash.** The app does not scan or size the Trash, and cannot empty only its own items.
 - **Possible caches are a guess by name.** The app cannot tell whether a folder called "cache" can be recreated; some tools keep installed plug-ins or offline data in such a folder. The category is never preselected. Caches with other names, deeper than two levels, in sandboxed apps (`~/Library/Containers`) or in non-hidden folders of the home folder are not found.
+- **Sizes can overstate the gain.** An item's size is the size of everything in it. Where a tool shares files between a cache and your projects (pnpm's store is the main case), removing the cache frees much less, because the projects still hold the same files. The note on the pnpm store says so and names `pnpm store prune`.
 - **Caches come back.** Cleaning is not a one-time permanent gain.
 - **Without Full Disk Access some folders are invisible** to the app, so the scan can be incomplete. The app works without it.
 - **Disk verification is read-only**; the app repairs nothing on the disk.

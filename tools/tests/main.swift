@@ -75,5 +75,15 @@ do {
     }
 }
 
+// Every known developer cache found on this Mac must carry its note (what removing it means).
+for category in CleanupScanner.scanAll() where category.id == "devCaches" {
+    let home = NSHomeDirectory()
+    for item in category.items where !item.url.path.hasPrefix(home + "/.cache/") && item.note == nil {
+        print("FAIL: known developer cache without a note: \(item.url.path)")
+        failures += 1
+    }
+    print("Known developer caches with a note on this Mac: \(category.items.filter { $0.note != nil }.count)")
+}
+
 print(failures == 0 ? "PASS" : "FAILED: \(failures)")
 exit(failures == 0 ? 0 : 1)

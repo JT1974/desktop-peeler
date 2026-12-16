@@ -96,6 +96,8 @@ struct CleanItem: Identifiable {
     let url: URL
     let name: String
     let size: Int64
+    /// What the item is and what removing it means, when the app knows (shown under the name).
+    var note: String? = nil
 }
 
 struct CleanCategory: Identifiable {
@@ -125,6 +127,31 @@ private struct CategorySpec {
 
 enum CleanupScanner {
     private static var home: String { NSHomeDirectory() }
+
+    /// Developer tool caches the app knows by path (relative to the home folder), each with a
+    /// note on what it is and what removing it means.
+    static let knownDevCaches: [(path: String, note: String)] = [
+        ("/.npm/_cacache", N("npm's download cache. The next “npm install” downloads the packages again.")),
+        ("/.npm/_npx", N("Tools run with npx. Each one is downloaded again the next time it is run.")),
+        ("/.npm/_prebuilds", N("Prebuilt parts of npm packages. Downloaded or built again when needed.")),
+        ("/.gradle/caches", N("Libraries downloaded by Gradle and its build cache. The next build downloads them again and is slower.")),
+        ("/.gradle/wrapper/dists", N("Gradle versions downloaded by projects. The next build that needs one downloads it again.")),
+        ("/.node-gyp", N("Node.js files for building native modules. Downloaded again when needed.")),
+        ("/.android/cache", N("Download cache of the Android tools. Downloaded again when needed.")),
+        ("/.yarn/berry/cache", N("Yarn's package cache. The next “yarn install” downloads the packages again.")),
+        ("/Library/pnpm/store", N("pnpm's package store. Your projects share its files, so they keep working, and much less space is freed than shown here. The next “pnpm install” downloads everything again. The command “pnpm store prune” removes only what no project uses.")),
+        ("/.bun/install/cache", N("Bun's package cache. The next “bun install” downloads the packages again.")),
+        ("/.cargo/registry/cache", N("Downloaded Rust packages. The next build that needs them downloads them again.")),
+        ("/.cargo/registry/src", N("Unpacked sources of Rust packages. The next build unpacks or downloads them again.")),
+        ("/.rustup/downloads", N("Leftover downloads of the Rust installer. Installed versions stay.")),
+        ("/.nuget/packages", N("NuGet packages of .NET projects. The next restore or build downloads them again.")),
+        ("/.ivy2/cache", N("Libraries downloaded by Ivy and sbt. The next build downloads them again.")),
+        ("/.composer/cache", N("Composer's download cache. Downloaded again when needed.")),
+        ("/.bundle/cache", N("Bundler's download cache. Downloaded again when needed.")),
+        ("/.nvm/.cache", N("Node.js installers downloaded by nvm. Installed versions stay.")),
+        ("/.pyenv/cache", N("Python installers downloaded by pyenv. Installed versions stay.")),
+        ("/.terraform.d/plugin-cache", N("Terraform provider plug-ins. The next “terraform init” downloads them again."))
+    ]
 
     private static func specs() -> [CategorySpec] {
         let tmp = NSTemporaryDirectory()
@@ -157,29 +184,8 @@ enum CleanupScanner {
                 id: "devCaches", title: N("Developer tool caches"),
                 explanation: N("Download caches of npm, Gradle, node-gyp, Android tools and others. They are downloaded again on demand."),
                 needsAdmin: false, preselected: false,
-                sources: [
-                    (home + "/.npm/_cacache", .whole),
-                    (home + "/.npm/_npx", .whole),
-                    (home + "/.npm/_prebuilds", .whole),
-                    (home + "/.gradle/caches", .whole),
-                    (home + "/.gradle/wrapper/dists", .whole),
-                    (home + "/.node-gyp", .whole),
-                    (home + "/.android/cache", .whole),
-                    (home + "/.yarn/berry/cache", .whole),
-                    (home + "/Library/pnpm/store", .whole),
-                    (home + "/.bun/install/cache", .whole),
-                    (home + "/.cargo/registry/cache", .whole),
-                    (home + "/.cargo/registry/src", .whole),
-                    (home + "/.rustup/downloads", .whole),
-                    (home + "/.nuget/packages", .whole),
-                    (home + "/.ivy2/cache", .whole),
-                    (home + "/.composer/cache", .whole),
-                    (home + "/.bundle/cache", .whole),
-                    (home + "/.nvm/.cache", .whole),
-                    (home + "/.pyenv/cache", .whole),
-                    (home + "/.terraform.d/plugin-cache", .whole),
-                    (home + "/.cache", .children)
-                ]),
+                sources: knownDevCaches.map { (home + $0.path, CategorySpec.Mode.whole) }
+                    + [(home + "/.cache", .children)]),
             CategorySpec(
                 id: "installers", title: N("Old installers in Downloads"),
                 explanation: N(".dmg, .pkg and .zip files in Downloads older than 30 days. Review each one."),
@@ -216,7 +222,8 @@ enum CleanupScanner {
                     seen.insert(path)
                     let size = FileSize.of(url)
                     if size <= 0 { continue }
-                    items.append(CleanItem(id: path, url: url, name: displayName(url, source: source.path), size: size))
+                    let note = knownDevCaches.first { home + $0.path == path }?.note
+                    items.append(CleanItem(id: path, url: url, name: displayName(url, source: source.path), size: size, note: note))
                 }
             }
             items.sort { $0.size > $1.size }
